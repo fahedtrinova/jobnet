@@ -21,6 +21,10 @@ const serverSchema = z.object({
   NOTIFY_SMS_ENABLED: flag,
   NOTIFY_WHATSAPP_ENABLED: flag,
   WHATSAPP_MONTHLY_CAP: z.coerce.number().int().nonnegative().default(1000),
+  // Dev and preview only: while email is off, show invite links to the
+  // inviter instead of failing the invite. Ignored in production.
+  DEV_SHOW_INVITE_LINKS: flag,
+  VERCEL_ENV: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverSchema>;
@@ -46,4 +50,10 @@ export function requireSecretKey(): string {
   const key = serverEnv().SUPABASE_SECRET_KEY;
   if (!key) throw new Error("SUPABASE_SECRET_KEY is not set");
   return key;
+}
+
+/** Whether a new invite link may be shown on screen (email off, never in production). */
+export function showInviteLinks(): boolean {
+  const env = serverEnv();
+  return env.DEV_SHOW_INVITE_LINKS && env.VERCEL_ENV !== "production";
 }

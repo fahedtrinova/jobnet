@@ -106,5 +106,95 @@
       "title": "You're in",
       "body": "Next you'll build your profile from your CV. This step is coming soon."
     }
+  },
+  "Invite": {
+    "send": "Send invite",
+    "working": "Please wait…",
+    "sent": "Invitation sent to {email}.",
+    "shown": "Invitation created for {email}. Email is off here, so copy this link and send it to them yourself. It works once and expires in 10 minutes.",
+    "errors": {
+      "invalid_email": "Enter a valid email address.",
+      "exists": "This address already has a jobnet account, so it can't be invited.",
+      "team_full": "This team is full. A team can have at most 3 people.",
+      "has_owner": "This employer already has an owner.",
+      "email_off": "Email is turned off, so the invitation couldn't be sent. Nothing was created.",
+      "unavailable": "We couldn't do that right now. Please try again in a moment."
+    },
+    "message": {
+      "subject": "You're invited to jobnet",
+      "text": "You've been invited to join your company's team on jobnet. Use this link to accept and sign in. It works once and expires in 10 minutes:\n\n{url}\n\nIf you weren't expecting this, you can ignore this email."
+    }
+  },
+  "Employer": {
+    "welcome": {
+      "title": "Welcome to jobnet",
+      "intro": "You've joined <employer></employer>. Tell us your name so your team knows who you are.",
+      "nameLabel": "Your full name",
+      "submit": "Continue",
+      "working": "Please wait…",
+      "errors": {
+        "invalid_name": "Enter your full name (2 to 100 characters).",
+        "unavailable": "We couldn't save that right now. Please try again in a moment."
+      }
+    },
+    "home": {
+      "title": "Employer home",
+      "hello": "Hello, {name}",
+      "soon": "Posting jobs and reviewing candidates is coming soon.",
+      "teamLink": "Manage your team"
+    },
+    "team": {
+      "title": "Your team",
+      "intro": "Up to {limit} people can work on your company's account.",
+      "listLabel": "Team members",
+      "noName": "(name not set yet)",
+      "roles": {
+        "owner": "Owner",
+        "member": "Member"
+      },
+      "inviteLabel": "Teammate's work email",
+      "full": "Your team is full ({limit} people)."
+    }
+  },
+  "Admin": {
+    "home": {
+      "title": "Admin",
+      "employersLink": "Employers"
+    },
+    "employers": {
+      "title": "Employers",
+      "create": {
+        "title": "Add an employer",
+        "name": "Company name",
+        "country": "Country",
+        "countries": {
+          "JO": "Jordan",
+          "AE": "United Arab Emirates"
+        },
+        "industry": "Industry (optional)",
+        "website": "Website (optional)",
+        "ownerEmail": "Owner's work email",
+        "submit": "Add employer and invite owner",
+        "working": "Please wait…",
+        "created": "{name} was added.",
+        "inviteFailed": "The owner wasn't invited: {reason}",
+        "errors": {
+          "name": "Enter the company name (2 to 200 characters).",
+          "country": "Choose Jordan or the UAE.",
+          "industry": "Keep the industry under 100 characters.",
+          "website": "Enter a website starting with https://, or leave it empty.",
+          "email": "Enter a valid email address for the owner.",
+          "form": "Check the form and try again.",
+          "exists": "This address already has a jobnet account, so it can't be invited.",
+          "unavailable": "We couldn't do that right now. Please try again in a moment."
+        }
+      },
+      "list": {
+        "title": "Latest {count} employers",
+        "members": "{count, plural, =0 {No members} one {# member} other {# members}}",
+        "verified": "Verified",
+        "noOwner": "No owner yet"
+      }
+    }
   }
 }

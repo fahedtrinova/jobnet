@@ -92,6 +92,7 @@ jobs:
             echo "SUPABASE_SECRET_KEY=$sec"
             echo "NEXT_PUBLIC_SITE_URL=http://localhost:3200"
             echo "E2E_AUTH=1"
+            echo "DEV_SHOW_INVITE_LINKS=true"
           } >> "$GITHUB_ENV"
       - run: pnpm test:e2e
       - if: failure()

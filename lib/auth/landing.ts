@@ -6,7 +6,8 @@ import { TERMS_PURPOSE, TERMS_VERSION } from "./terms";
 /**
  * Where a signed-in user lands, by role (locale-free path):
  * seeker without the current consent -> /onboarding/consent, seeker -> /onboarding,
- * employer member -> /employer, admin -> /admin. No session -> /sign-in.
+ * employer member without a name yet -> /employer/welcome, employer member ->
+ * /employer, admin -> /admin. No session -> /sign-in.
  * Reads through RLS as the user.
  */
 export async function landingPath(supabase: SupabaseClient<Database>): Promise<string> {
@@ -15,7 +16,7 @@ export async function landingPath(supabase: SupabaseClient<Database>): Promise<s
 
   const { data: profile } = await supabase
     .from("profiles_users")
-    .select("role")
+    .select("role, full_name")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -23,7 +24,7 @@ export async function landingPath(supabase: SupabaseClient<Database>): Promise<s
     case "admin":
       return "/admin";
     case "employer_member":
-      return "/employer";
+      return profile.full_name?.trim() ? "/employer" : "/employer/welcome";
     default: {
       const { data: consent } = await supabase
         .from("consents")
