@@ -100,7 +100,9 @@ $$;
 
 select count(pg_temp.add_user(pg_temp.seed_uuid('admin', 1), 'admin-01@example.test')) as admins;
 insert into public.profiles_users (user_id, role, locale, full_name, email)
-values (pg_temp.seed_uuid('admin', 1), 'admin', 'en', 'Operator One', 'admin-01@example.test');
+values (pg_temp.seed_uuid('admin', 1), 'admin', 'en', 'Operator One', 'admin-01@example.test')
+on conflict (user_id) do update
+  set role = excluded.role, locale = excluded.locale, full_name = excluded.full_name, email = excluded.email;
 
 -- Employers and members -------------------------------------------------------
 
@@ -132,7 +134,9 @@ select count(pg_temp.add_user(user_id, email)) as members from seed_members;
 insert into public.profiles_users (user_id, role, locale, full_name, email)
 select user_id, 'employer_member', case when member_n = 1 then 'en' else 'ar' end,
        format('Employer %s Member %s', employer_n, member_n), email
-from seed_members;
+from seed_members
+on conflict (user_id) do update
+  set role = excluded.role, locale = excluded.locale, full_name = excluded.full_name, email = excluded.email;
 
 insert into public.employer_members (id, employer_id, user_id, role)
 select pg_temp.seed_uuid('employer_member', employer_n * 10 + member_n),
@@ -234,7 +238,9 @@ select
   n.first_names[1 + s.fn] || ' ' || n.last_names[1 + s.ln],
   format('seeker-%s@example.test', lpad(s.i::text, 5, '0'))
 from seed_seekers s
-join seed_names n on n.lang = case when s.in_arabic then 'ar' else 'en' end;
+join seed_names n on n.lang = case when s.in_arabic then 'ar' else 'en' end
+on conflict (user_id) do update
+  set role = excluded.role, locale = excluded.locale, full_name = excluded.full_name, email = excluded.email;
 
 insert into public.candidate_profiles (
   id, user_id, headline, summary, current_title, years_experience, country, city,

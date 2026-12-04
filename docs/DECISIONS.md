@@ -87,3 +87,31 @@ Template:
 - **Alternatives considered:** Kit default: `m<n>-<name>` branch, PR at the end.
 - **How to reverse:** Return to branch-per-milestone from M1 if the lead asks.
 - **Milestone:** M0
+
+## 2026-12-04 — OTP rate-limit keys are an HMAC of the phone number
+- **Decision:** `lib/auth/rate-limit.ts` stores HMAC-SHA256(E.164 phone, `SUPABASE_SECRET_KEY`) in `private.auth_rate_limit_hits`, never the number or a plain hash. Hits older than a day are deleted on each call.
+- **Why:** A plain sha256 of a phone number is reversible by hashing every number in a country's range; a keyed hash is not without the server secret.
+- **Alternatives considered:** Plain sha256 (as first planned); a separate pepper secret.
+- **How to reverse:** Change `rateLimitKey`; rotating the secret key resets every count, which is harmless.
+- **Milestone:** M1
+
+## 2026-12-04 — Per-number OTP limits live in server actions (known gap)
+- **Decision:** The 5-per-hour limits on code sends and checks are enforced in our server actions through `public.auth_rate_limit_hit` (service_role only). A caller using the Supabase Auth API directly is not counted by them.
+- **Why:** Supabase Auth has no per-number limit hook. Until G4 the Send-SMS hook refuses every real send, so only test numbers work and the gap cannot cost money or reach real phones; Supabase's own project-wide SMS and verify rate limits still apply.
+- **Alternatives considered:** Counting inside the Send-SMS hook now (it sees sends but not code checks).
+- **How to reverse:** When a real provider is wired (G2/G4), move the send count into the hook.
+- **Milestone:** M1
+
+## 2026-12-04 — Seekers read applications through a function
+- **Decision:** Seekers get no direct `select` on `applications`. They read their own through `public.my_applications()` (security definer), which maps employer stages to the seeker view: new→applied, viewed, shortlisted/interview→shortlisted, rejected→closed, hired.
+- **Why:** Brief rule 1 lets seekers read their applications; rule 3 says they see only the mapped stage. RLS filters rows, not column values, so a direct select would leak `interview`/`rejected`.
+- **Alternatives considered:** A view with security invoker plus column grants.
+- **How to reverse:** Add a seeker select policy and drop the function.
+- **Milestone:** M1
+
+## 2026-12-04 — pgTAP helpers in a `tests` schema installed by test 000
+- **Decision:** `supabase/tests/000_helpers.test.sql` runs first and commits a `tests` schema (`tests.id`, `login`, `login_anon`, `logout`, `affected`, `fixture`). Every RLS test calls `tests.fixture()` inside its own rolled-back transaction. The schema is never in a migration, so it exists only in test databases.
+- **Why:** One fixture for all role tests keeps them short and consistent.
+- **Alternatives considered:** The basejump test-helpers extension (an extra dependency for little gain).
+- **How to reverse:** Inline the helpers into each test file.
+- **Milestone:** M1

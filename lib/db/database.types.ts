@@ -800,7 +800,34 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      auth_rate_limit_hit: {
+        Args: {
+          p_key_hash: string;
+          p_kind: string;
+          p_max: number;
+          p_window: string;
+        };
+        Returns: boolean;
+      };
+      my_applications: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          id: string;
+          job_id: string;
+          seeker_stage: string;
+        }[];
+      };
+      my_team: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          created_at: string;
+          email: string;
+          full_name: string;
+          role: Database["public"]["Enums"]["member_role"];
+          user_id: string;
+        }[];
+      };
     };
     Enums: {
       account_status: "active" | "suspended" | "deleted";
