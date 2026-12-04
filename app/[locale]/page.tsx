@@ -12,7 +12,7 @@ export default function HomePage() {
       <p className="max-w-xl text-lg text-muted-foreground">{t("subtitle")}</p>
       <div className="flex flex-wrap gap-3">
         <Button asChild size="lg">
-          <Link href="/">{t("seekerCta")}</Link>
+          <Link href="/sign-in">{t("seekerCta")}</Link>
         </Button>
         <Button asChild size="lg" variant="outline">
           <Link href="/">{t("employerCta")}</Link>

@@ -26,7 +26,8 @@ export type PhoneResult =
 
 const DIGIT_BLOCKS = [0x0660, 0x06f0]; // Arabic-Indic, Extended Arabic-Indic (Persian)
 
-function toAsciiDigits(s: string): string {
+/** Replaces Arabic-Indic and Persian digits with ASCII digits. */
+export function toAsciiDigits(s: string): string {
   return s.replace(/[٠-٩۰-۹]/g, (ch) => {
     const cp = ch.codePointAt(0)!;
     const base = DIGIT_BLOCKS.find((b) => cp >= b && cp <= b + 9)!;

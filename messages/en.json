@@ -21,5 +21,34 @@
     "title": "Page not found",
     "description": "The page you're looking for doesn't exist or has moved.",
     "home": "Go to the home page"
+  },
+  "Auth": {
+    "phone": {
+      "title": "Sign in with your phone",
+      "intro": "We'll text you a 6-digit code. No password needed.",
+      "countryLabel": "Country",
+      "countries": {
+        "JO": "Jordan (+962)",
+        "AE": "United Arab Emirates (+971)"
+      },
+      "phoneLabel": "Mobile number",
+      "phoneHint": "Jordan or UAE mobile numbers only.",
+      "send": "Send code",
+      "working": "Please wait…",
+      "codeSentTo": "We sent a code to <phone></phone>.",
+      "codeLabel": "6-digit code",
+      "verify": "Sign in",
+      "resend": "Send a new code",
+      "changeNumber": "Change number",
+      "errors": {
+        "empty": "Enter your mobile number.",
+        "unsupported_country": "We only support Jordan and UAE numbers for now.",
+        "invalid_jo": "Enter a Jordanian mobile number, like 079 123 4567.",
+        "invalid_ae": "Enter a UAE mobile number, like 050 123 4567.",
+        "too_many": "Too many attempts. Please wait an hour and try again.",
+        "invalid_code": "That code isn't right or has expired. Check it or ask for a new one.",
+        "unavailable": "We couldn't do that right now. Please try again in a moment."
+      }
+    }
   }
 }
