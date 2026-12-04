@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { createServerClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env/public";
 import type { Database } from "./database.types";
@@ -9,6 +10,8 @@ import type { Database } from "./database.types";
  * components, server actions and route handlers. Create one per request.
  */
 export async function createClient() {
+  // supabase-js reads Date.now(), so suspend while prerendering (cacheComponents).
+  await io();
   const env = publicEnv();
   const cookieStore = await cookies();
   return createServerClient<Database>(

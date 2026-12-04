@@ -50,5 +50,33 @@
         "unavailable": "We couldn't do that right now. Please try again in a moment."
       }
     }
+  },
+  "Header": {
+    "signIn": "Sign in",
+    "account": "My account",
+    "signOut": "Sign out"
+  },
+  "Onboarding": {
+    "consent": {
+      "title": "Before we start",
+      "intro": "We need your agreement before we save anything about you.",
+      "points": {
+        "matching": "We use your profile to match you with jobs. Employers see nothing until you review your profile and confirm it.",
+        "control": "You choose who can find you: verified employers searching, only employers you apply to, or no one. You can change this at any time.",
+        "rights": "You can download your data or delete your account at any time."
+      },
+      "version": "Terms and privacy notice, version <version></version> (draft).",
+      "agree": "I agree to the terms and the privacy notice.",
+      "submit": "Continue",
+      "working": "Please wait…",
+      "errors": {
+        "must_agree": "Tick the box to agree before you continue.",
+        "unavailable": "We couldn't save that right now. Please try again in a moment."
+      }
+    },
+    "next": {
+      "title": "You're in",
+      "body": "Next you'll build your profile from your CV. This step is coming soon."
+    }
   }
 }
