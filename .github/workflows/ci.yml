@@ -68,6 +68,31 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The app needs a real Supabase: the header reads the session, and the
+      # auth E2E signs in with the config's test phone numbers (no real texts).
+      - name: Start local Supabase (applies migrations and seed)
+        run: >-
+          pnpm exec supabase start
+          -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,storage-api
+      - name: Point the app at local Supabase
+        run: |
+          status="$(pnpm exec supabase status -o json)"
+          url="$(jq -r '.API_URL' <<<"$status")"
+          pub="$(jq -r '.PUBLISHABLE_KEY // .ANON_KEY' <<<"$status")"
+          sec="$(jq -r '.SECRET_KEY // .SERVICE_ROLE_KEY' <<<"$status")"
+          for v in "$url" "$pub" "$sec"; do
+            if [ -z "$v" ] || [ "$v" = null ]; then
+              echo "::error::supabase status is missing a value"; exit 1
+            fi
+          done
+          echo "::add-mask::$sec"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$url"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$pub"
+            echo "SUPABASE_SECRET_KEY=$sec"
+            echo "NEXT_PUBLIC_SITE_URL=http://localhost:3200"
+            echo "E2E_AUTH=1"
+          } >> "$GITHUB_ENV"
       - run: pnpm test:e2e
       - if: failure()
         uses: actions/upload-artifact@v4
@@ -77,3 +102,5 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+      - if: always()
+        run: pnpm exec supabase stop --no-backup
