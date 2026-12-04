@@ -11,7 +11,8 @@ select function_privs_are('public', 'send_sms_hook', array['jsonb'],
 select function_privs_are('public', 'send_sms_hook', array['jsonb'],
   'supabase_auth_admin', array['EXECUTE'], 'supabase_auth_admin can call send_sms_hook');
 
-set local role supabase_auth_admin;
+-- Called as the owner: under `supabase test db` the postgres role cannot
+-- SET ROLE supabase_auth_admin; the grant above already covers who may call it.
 select is(
   public.send_sms_hook('{"user": {"phone": "962791234567"}, "sms": {"otp": "123456"}}'::jsonb) -> 'error' ->> 'http_code',
   '403',
@@ -25,7 +26,6 @@ select ok(
   position('123456' in public.send_sms_hook('{"user": {"phone": "962791234567"}, "sms": {"otp": "123456"}}'::jsonb)::text) = 0,
   'the refusal does not echo the code'
 );
-reset role;
 
 select * from finish();
 rollback;
