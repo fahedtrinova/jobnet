@@ -800,6 +800,15 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_attach_member: {
+        Args: {
+          p_email: string;
+          p_employer_id: string;
+          p_role: Database["public"]["Enums"]["member_role"];
+          p_user_id: string;
+        };
+        Returns: string;
+      };
       auth_rate_limit_hit: {
         Args: {
           p_key_hash: string;
