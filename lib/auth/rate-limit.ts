@@ -17,22 +17,27 @@ import { requireSecretKey } from "@/lib/env/server";
 export const OTP_LIMITS = {
   otp_send: { max: 5, window: "1 hour" },
   otp_verify: { max: 5, window: "1 hour" },
+  /** Email sign-in link requests, per address (same Auth API gap as above). */
+  email_link: { max: 5, window: "1 hour" },
 } as const;
 
 export type RateLimitKind = keyof typeof OTP_LIMITS;
 
 const E164 = /^\+[1-9]\d{6,14}$/;
+/** A normalised address: lower case, no spaces, one @. */
+const EMAIL = /^[^\s@A-Z]+@[^\s@A-Z]+$/;
 
 /**
  * The database never sees the phone number: only an HMAC-SHA256 of it, keyed
  * with a server secret, so the stored keys cannot be reversed by hashing
- * every possible number.
+ * every possible number. The subject is an E.164 number or a normalised
+ * email address.
  */
-export function rateLimitKey(phoneE164: string, secret: string): string {
-  if (!E164.test(phoneE164))
-    throw new Error("rate limit key needs an E.164 phone number");
+export function rateLimitKey(subject: string, secret: string): string {
+  if (!E164.test(subject) && !EMAIL.test(subject))
+    throw new Error("rate limit key needs an E.164 number or a normalised email");
   if (!secret) throw new Error("rate limit key needs a secret");
-  return createHmac("sha256", secret).update(phoneE164).digest("hex");
+  return createHmac("sha256", secret).update(subject).digest("hex");
 }
 
 export type RateLimitDeps = {
@@ -47,7 +52,7 @@ export type RateLimitDeps = {
  */
 export async function hitRateLimit(
   kind: RateLimitKind,
-  phoneE164: string,
+  subject: string,
   deps?: RateLimitDeps,
 ): Promise<boolean> {
   const { client, secret } = deps ?? {
@@ -56,7 +61,7 @@ export async function hitRateLimit(
   };
   const { max, window } = OTP_LIMITS[kind];
   const { data, error } = await client.rpc("auth_rate_limit_hit", {
-    p_key_hash: rateLimitKey(phoneE164, secret),
+    p_key_hash: rateLimitKey(subject, secret),
     p_kind: kind,
     p_max: max,
     p_window: window,

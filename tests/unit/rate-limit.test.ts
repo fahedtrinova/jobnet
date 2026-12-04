@@ -27,7 +27,15 @@ describe("rateLimitKey", () => {
     expect(k).not.toContain("962790000001");
   });
 
-  it("refuses numbers that are not E.164 and an empty secret", () => {
+  it("accepts a normalised email, distinct from other addresses", () => {
+    const k = rateLimitKey("owner@example.com", secret);
+    expect(k).toMatch(/^[0-9a-f]{64}$/);
+    expect(rateLimitKey("other@example.com", secret)).not.toBe(k);
+  });
+
+  it("refuses numbers that are not E.164, unnormalised emails and an empty secret", () => {
+    expect(() => rateLimitKey("Owner@Example.com", secret)).toThrow();
+    expect(() => rateLimitKey(" owner@example.com", secret)).toThrow();
     expect(() => rateLimitKey("0790000001", secret)).toThrow();
     expect(() => rateLimitKey("+962 79 000 0001", secret)).toThrow();
     expect(() => rateLimitKey("+962790000001", "")).toThrow();

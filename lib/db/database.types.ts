@@ -809,6 +809,14 @@ export type Database = {
         };
         Returns: boolean;
       };
+      auth_user_by_email: {
+        Args: { p_email: string };
+        Returns: {
+          role: Database["public"]["Enums"]["user_role"];
+          status: Database["public"]["Enums"]["account_status"];
+          user_id: string;
+        }[];
+      };
       my_applications: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -828,6 +836,7 @@ export type Database = {
           user_id: string;
         }[];
       };
+      send_sms_hook: { Args: { event: Json }; Returns: Json };
     };
     Enums: {
       account_status: "active" | "suspended" | "deleted";
