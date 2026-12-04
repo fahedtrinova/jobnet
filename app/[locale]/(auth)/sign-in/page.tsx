@@ -3,7 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { locale as rootLocale } from "next/root-params";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { landingPath } from "@/lib/auth/landing";
 import { createClient } from "@/lib/db/server";
@@ -27,6 +27,9 @@ export default async function SignInPage() {
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
       <PhoneSignInForm locale={locale} />
+      <Link href="/sign-in/email" className="text-sm underline underline-offset-4">
+        {t("emailLink")}
+      </Link>
       <Suspense fallback={null}>
         <SignedInRedirect locale={locale} />
       </Suspense>

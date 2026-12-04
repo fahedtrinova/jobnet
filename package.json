@@ -12,7 +12,8 @@
     "db:types": "scripts/db/gen-types.sh",
     "test:db": "supabase test db",
     "test:db:local": "scripts/db/test-local.sh",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "auth:link": "tsx --env-file-if-exists=.env.local scripts/auth/link.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

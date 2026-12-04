@@ -48,7 +48,35 @@
         "too_many": "Too many attempts. Please wait an hour and try again.",
         "invalid_code": "That code isn't right or has expired. Check it or ask for a new one.",
         "unavailable": "We couldn't do that right now. Please try again in a moment."
+      },
+      "emailLink": "Employer or admin? Sign in with email"
+    },
+    "email": {
+      "title": "Sign in with email",
+      "intro": "For employers and admins. We'll email you a one-time sign-in link.",
+      "emailLabel": "Work email",
+      "send": "Email me a link",
+      "working": "Please wait…",
+      "sent": "If this address has an employer or admin account, we've sent it a sign-in link. It works once and expires in 10 minutes.",
+      "seekerLink": "Looking for work? Sign in with your phone",
+      "errors": {
+        "invalid_email": "Enter a valid email address.",
+        "too_many": "Too many attempts. Please wait an hour and try again.",
+        "unavailable": "We couldn't do that right now. Please try again in a moment.",
+        "link": "That link didn't work. It may have expired or been used already. Ask for a new one below."
+      },
+      "message": {
+        "subject": "Your jobnet sign-in link",
+        "text": "Use this link to sign in to jobnet. It works once and expires in 10 minutes:\n\n{url}\n\nIf you didn't ask for it, you can ignore this email."
       }
+    },
+    "confirm": {
+      "title": "Continue to jobnet",
+      "intro": "Press Continue to finish signing in.",
+      "introInvite": "Press Continue to accept your invitation and sign in.",
+      "continue": "Continue",
+      "broken": "This link is incomplete. Copy the whole link from the email, or ask for a new one.",
+      "newLink": "Get a new sign-in link"
     }
   },
   "Header": {
