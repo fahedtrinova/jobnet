@@ -83,7 +83,7 @@ $$;
 
 -- GoTrue expects the token columns to be '' rather than null.
 create function pg_temp.add_user(uid uuid, user_email text)
-returns void language sql volatile as $$
+returns uuid language sql volatile as $$
   insert into auth.users (
     id, instance_id, aud, role, email, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data,
@@ -95,9 +95,10 @@ returns void language sql volatile as $$
     '', '', '', '',
     now(), now()
   )
+  returning id
 $$;
 
-select pg_temp.add_user(pg_temp.seed_uuid('admin', 1), 'admin-01@example.test');
+select count(pg_temp.add_user(pg_temp.seed_uuid('admin', 1), 'admin-01@example.test')) as admins;
 insert into public.profiles_users (user_id, role, locale, full_name, email)
 values (pg_temp.seed_uuid('admin', 1), 'admin', 'en', 'Operator One', 'admin-01@example.test');
 
@@ -126,7 +127,7 @@ select
 from generate_series(1, 50) as e, generate_series(1, 3) as m
 where m <= 1 + e % 3;
 
-select pg_temp.add_user(user_id, email) from seed_members;
+select count(pg_temp.add_user(user_id, email)) as members from seed_members;
 
 insert into public.profiles_users (user_id, role, locale, full_name, email)
 select user_id, 'employer_member', case when member_n = 1 then 'en' else 'ar' end,
@@ -224,7 +225,7 @@ select
   random() as confirmed_roll
 from generate_series(1, 30000) as i;
 
-select pg_temp.add_user(user_id, format('seeker-%s@example.test', lpad(i::text, 5, '0'))) from seed_seekers;
+select count(pg_temp.add_user(user_id, format('seeker-%s@example.test', lpad(i::text, 5, '0')))) as seekers from seed_seekers;
 
 insert into public.profiles_users (user_id, role, locale, full_name, email)
 select
