@@ -1,0 +1,25 @@
+{
+  "Metadata": {
+    "title": "jobnet",
+    "description": "ابحث عن عمل في الأردن والإمارات. أنشئ ملفك مرة واحدة وقدّم بنقرة واحدة."
+  },
+  "Common": {
+    "brand": "jobnet",
+    "skipToContent": "انتقل إلى المحتوى"
+  },
+  "LocaleSwitcher": {
+    "label": "اللغة",
+    "switchTo": "English"
+  },
+  "HomePage": {
+    "title": "ابحث عن وظيفتك القادمة في الأردن والإمارات",
+    "subtitle": "أنشئ ملفك مرة واحدة، ثم قدّم بنقرة واحدة.",
+    "seekerCta": "أبحث عن عمل",
+    "employerCta": "أوظّف"
+  },
+  "NotFound": {
+    "title": "الصفحة غير موجودة",
+    "description": "الصفحة التي تبحث عنها غير موجودة أو نُقلت.",
+    "home": "اذهب إلى الصفحة الرئيسية"
+  }
+}

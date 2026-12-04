@@ -1,0 +1,25 @@
+{
+  "Metadata": {
+    "title": "jobnet",
+    "description": "Find work in Jordan and the UAE. Build your profile once and apply in one tap."
+  },
+  "Common": {
+    "brand": "jobnet",
+    "skipToContent": "Skip to content"
+  },
+  "LocaleSwitcher": {
+    "label": "Language",
+    "switchTo": "العربية"
+  },
+  "HomePage": {
+    "title": "Find your next job in Jordan and the UAE",
+    "subtitle": "Build your profile once, then apply in one tap.",
+    "seekerCta": "I'm looking for work",
+    "employerCta": "I'm hiring"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "The page you're looking for doesn't exist or has moved.",
+    "home": "Go to the home page"
+  }
+}
