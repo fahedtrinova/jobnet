@@ -10,3 +10,80 @@ Template:
 - **Alternatives considered:** 
 - **How to reverse:** 
 - **Milestone:** M<n>
+
+## 2026-12-04 — Root URL follows the browser's language, Arabic fallback
+- **Decision:** `/` redirects by Accept-Language (next-intl locale detection): Arabic browsers and any unsupported language go to `/ar`, English to `/en`. Every route carries its locale prefix.
+- **Why:** D2 makes Arabic the default; English-only browsers in the UAE would otherwise land on a page they may not read.
+- **Alternatives considered:** Always redirect to `/ar` (`localeDetection: false`).
+- **How to reverse:** Set `localeDetection: false` in `i18n/routing.ts`; update the smoke test.
+- **Milestone:** M0
+
+## 2026-12-04 — Generated DB types, checked for drift in CI
+- **Decision:** `pnpm db:types` writes `lib/db/database.types.ts` from the local database (`--local`, or `DB_URL` for a plain Postgres) and formats it with Prettier (added as a dev dependency for that file only). CI regenerates it and fails if it differs.
+- **Why:** Typed clients are only as good as the types; drift is caught at the commit that causes it.
+- **Alternatives considered:** Hand-written types; generating from the hosted project.
+- **How to reverse:** Drop the drift step from `.github/workflows/ci.yml`.
+- **Milestone:** M0
+
+## 2026-12-04 — Plain Postgres stand-in for database tests where Docker is missing
+- **Decision:** `scripts/db/test-local.sh` builds a scratch database on Postgres 17 + pgvector + pgTAP with a local-only shim (`scripts/db/local-shim.sql`: Supabase roles, minimal `auth` schema and `auth.uid()`), then runs the pgTAP files. CI uses the real stack (`supabase start`, `supabase test db`).
+- **Why:** The build server has no Docker. The shim is never applied to a Supabase database.
+- **Alternatives considered:** Waiting for the hosted dev project; testing against it.
+- **How to reverse:** Delete `scripts/db/test-local.sh`, `scripts/db/local-shim.sql` and the `test:db:local` script.
+- **Milestone:** M0
+
+## 2026-12-04 — M0 RLS: on everywhere, no policies (default deny)
+- **Decision:** All 17 public tables and `private.audit_log` have RLS enabled and no policies, so `anon` and `authenticated` can't read or write anything. `supabase/tests/002_default_deny` proves it per table. Policies arrive with the features that need them (M1+), each with tests.
+- **Why:** Brief rule: a table without policies and tests is not done; default deny is the safe base until each access path exists.
+- **Alternatives considered:** Writing every policy up front, before the flows that use them.
+- **How to reverse:** Add policies per table in later migrations.
+- **Milestone:** M0
+
+## 2026-12-04 — Schema choices where the brief was silent
+- **Decision:** `job_type` enum (`full_time`, `part_time`, `contract`, `internship`) shared by `jobs` and `candidate_profiles.job_types[]`. Cities stored as English names (labels translated in the UI). `jobs.employer_id` has no cascade: an employer can't be deleted while it has jobs. `data_requests`, `events` and `reports` keep their rows with `user_id` set null when a user is deleted. `private.audit_log` has no foreign keys, so audit rows outlive what they describe. Candidate `search_tsv` covers the profile's own columns; skills are joined in at M5.
+- **Why:** Simplest shapes that meet the acceptance criteria and S9's deletion rules (anonymise, keep audit without personal data).
+- **Alternatives considered:** Free-text job types; Arabic city names as keys; cascading employer deletes.
+- **How to reverse:** New migration per change.
+- **Milestone:** M0
+
+## 2026-12-04 — Profile visibility defaults to searchable
+- **Decision:** `candidate_profiles.visibility` defaults to `searchable` (brief S9: "default after confirm"). Employer search (M5) must also require `confirmed_at is not null`, so an unconfirmed profile is never found.
+- **Why:** Matches the brief; the confirm requirement belongs in the search query and its RLS policy.
+- **Alternatives considered:** Default `hidden` and flip on confirm.
+- **How to reverse:** Change the column default in a migration; flagged for the M5 search policy and tests.
+- **Milestone:** M0
+
+## 2026-12-04 — Supabase new API key names
+- **Decision:** Use `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (Supabase's current publishable/secret keys) instead of the legacy `anon`/`service_role` JWTs. The secret key is read only through `lib/env/server.ts`, which is `server-only`.
+- **Why:** Current Supabase default; the secret key can be rotated without touching the JWT secret.
+- **Alternatives considered:** Legacy anon/service_role keys.
+- **How to reverse:** Rename the two variables in `lib/env/*`, `.env.example` and the clients.
+- **Milestone:** M0
+
+## 2026-12-04 — Offline fake embeddings provider (D5)
+- **Decision:** `lib/ai/embeddings.ts` defines the provider interface (1024 dims, unit length) with one implementation, `fake`: deterministic feature hashing over Arabic-normalised tokens. `EMBEDDINGS_PROVIDER=fake` is the only accepted value for now.
+- **Why:** D5 needs a provider behind an interface; no paid service before gate G2, and tests must run offline.
+- **Alternatives considered:** Picking a hosted multilingual model now.
+- **How to reverse:** Add a real provider to the interface and the env enum after G2.
+- **Milestone:** M0
+
+## 2026-12-04 — CSP keeps 'unsafe-inline' scripts until M8
+- **Decision:** Baseline CSP in `next.config.ts` allows `'unsafe-inline'` scripts (and `'unsafe-eval'` in dev only) for Next's inline bootstrap. A nonce-based policy comes with the M8 hardening work.
+- **Why:** Nonces force every page to render dynamically; not worth it before there's user content to protect.
+- **Alternatives considered:** Nonce CSP from day one.
+- **How to reverse:** Generate a nonce in `proxy.ts` and drop `'unsafe-inline'`.
+- **Milestone:** M0
+
+## 2026-12-04 — Session refresh deferred to M1; home CTAs are placeholders
+- **Decision:** `proxy.ts` only does locale routing. Supabase session refresh joins it in M1 with auth. The home page's two calls to action link to `/` until the seeker and employer flows exist.
+- **Why:** No auth or flows in M0.
+- **Alternatives considered:** —
+- **How to reverse:** Done by M1 as planned.
+- **Milestone:** M0
+
+## 2026-12-04 — Commits go straight to main during M0
+- **Decision:** Commit and push to `main` as work lands, rather than a branch and PR per milestone.
+- **Why:** Lead's instruction for this team, so CI runs on every step and the lead can follow along.
+- **Alternatives considered:** Kit default: `m<n>-<name>` branch, PR at the end.
+- **How to reverse:** Return to branch-per-milestone from M1 if the lead asks.
+- **Milestone:** M0
