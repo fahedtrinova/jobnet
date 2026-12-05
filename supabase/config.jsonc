@@ -258,7 +258,8 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // jobnet (review B1): on, so the signup endpoint never hands out a session without a link.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -307,7 +308,8 @@
       // provider is approved (gate G2). Only the test numbers can sign in.
       "enabled": true,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": false,
+      // jobnet (review B1): on, so the signup endpoint never hands out a session without a code.
+      "enable_confirmations": true,
       // Template for sending OTP to users
       "template": "Your code is {{ .Code }}",
       // Controls the minimum amount of time that must pass before sending another sms otp.
