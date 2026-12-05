@@ -22,9 +22,9 @@ export function CreateEmployerForm({ locale }: { locale: string }) {
     <div className="flex flex-col gap-4">
       {state.created && invite && (
         <div role="status" className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-4 text-sm">
-          <p>{t("created", { name: state.created.name })}</p>
+          <p>{t.rich("created", { name: () => <bdi>{state.created?.name}</bdi> })}</p>
           {invite.invited ? (
-            <p>{ti(invite.link ? "shown" : "sent", { email: invite.invited })}</p>
+            <p>{ti.rich(invite.link ? "shown" : "sent", { email: () => <bdi dir="ltr">{invite.invited}</bdi> })}</p>
           ) : (
             <p className="text-destructive">
               {t("inviteFailed", { reason: ti(`errors.${invite.error ?? "unavailable"}`) })}

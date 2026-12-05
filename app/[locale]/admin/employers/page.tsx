@@ -50,7 +50,8 @@ async function Content({ locale }: { locale: Locale }) {
       </div>
       <div className="flex flex-col gap-4">
         <h2 className="text-lg font-semibold">{t("list.title", { count: LIST_SIZE })}</h2>
-        <ul className="flex flex-col divide-y rounded-lg border">
+        {employers.length === 0 && <p className="text-muted-foreground">{t("list.empty")}</p>}
+        <ul className="flex flex-col divide-y rounded-lg border empty:hidden">
           {employers.map((e) => {
             const hasOwner = e.employer_members.some((m) => m.role === "owner");
             return (

@@ -110,8 +110,8 @@
   "Invite": {
     "send": "Send invite",
     "working": "Please wait…",
-    "sent": "Invitation sent to {email}.",
-    "shown": "Invitation created for {email}. Email is off here, so copy this link and send it to them yourself. It works once and expires in 10 minutes.",
+    "sent": "Invitation sent to <email></email>.",
+    "shown": "Invitation created for <email></email>. Email is off here, so copy this link and send it to them yourself. It works once and expires in 10 minutes.",
     "errors": {
       "invalid_email": "Enter a valid email address.",
       "exists": "This address already has a jobnet account, so it can't be invited.",
@@ -176,7 +176,7 @@
         "ownerEmail": "Owner's work email",
         "submit": "Add employer and invite owner",
         "working": "Please wait…",
-        "created": "{name} was added.",
+        "created": "<name></name> was added.",
         "inviteFailed": "The owner wasn't invited: {reason}",
         "errors": {
           "name": "Enter the company name (2 to 200 characters).",
@@ -191,6 +191,7 @@
       },
       "list": {
         "title": "Latest {count} employers",
+        "empty": "No employers yet.",
         "members": "{count, plural, =0 {No members} one {# member} other {# members}}",
         "verified": "Verified",
         "noOwner": "No owner yet"

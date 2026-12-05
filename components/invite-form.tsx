@@ -31,7 +31,7 @@ export function InviteForm({
     <div className="flex flex-col gap-3">
       {state.invited && (
         <div role="status" className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-4 text-sm">
-          <p>{t(state.link ? "shown" : "sent", { email: state.invited })}</p>
+          <p>{t.rich(state.link ? "shown" : "sent", { email: () => <bdi dir="ltr">{state.invited}</bdi> })}</p>
           {state.link && (
             <a href={state.link} dir="ltr" className="break-all text-start underline" data-testid="invite-link">
               {state.link}
