@@ -123,9 +123,9 @@ Template:
 - **How to reverse:** On hosted dev, `update public.profiles_users set status = 'suspended' where email = 'admin-01@example.test'`.
 - **Milestone:** M1
 
-## 2026-12-05 — No passwords: the database refuses them (review B1)
-- **Decision:** A `before insert or update of encrypted_password` trigger on `auth.users` (`private.refuse_password`, migration `20261205100000_no_passwords`) raises for any non-empty password. Email and SMS `enable_confirmations` are on, locally and on hosted. A CI E2E (`tests/e2e/no-passwords.spec.ts`) checks that a password sign-up creates no account.
+## 2026-12-05 — No passwords: the database blanks them (review B1)
+- **Decision:** A `before insert or update of encrypted_password` trigger on `auth.users` (`private.refuse_password`) sets `encrypted_password` to `''` on every write, so no account ever holds a usable password. The first version (migration `20261205100000_no_passwords`) raised instead, but Auth stores a random hash itself when it creates users by admin createUser, phone code and email link, so every sign-up failed in CI; migration `20261205120000_blank_passwords` changed it to blank. Email and SMS `enable_confirmations` are on, locally and on hosted, so a password sign-up leaves only an unconfirmed account that needs the phone code or email link. A CI E2E (`tests/e2e/no-passwords.spec.ts`) checks that a password never signs in, even after the account is confirmed.
 - **Why:** Seekers sign in with phone codes, staff with email links, admins are created passwordless. The Auth signup endpoint still accepted a password with auto-confirm, which let anyone create a confirmed account for any phone number without a code, or pre-register a real person's number and later read their profile. Turning confirmations on alone leaves the pre-registration path open.
 - **Alternatives considered:** The `before_user_created` auth hook plus the password-verification hook (two hooks to keep in sync, and the update-user path stays open); turning confirmations on only.
-- **How to reverse:** Drop the trigger in a new migration if a password sign-in is ever wanted; then enable leaked password protection (launch checklist).
+- **How to reverse:** Drop the trigger in a new migration if a password sign-in is ever wanted (existing accounts then have no password and must set one); then enable leaked password protection (launch checklist).
 - **Milestone:** M1
