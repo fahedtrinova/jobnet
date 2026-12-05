@@ -81,7 +81,7 @@ test.describe("employer invites (E1)", () => {
       await page.fill("#website", "");
       await page.getByRole("button", { name: t.Admin.employers.create.submit }).click();
       const created = page.getByRole("status").filter({ has: page.getByTestId("invite-link") });
-      await expect(created).toContainText(t.Admin.employers.create.created.replace("{name}", company));
+      await expect(created).toContainText(t.Admin.employers.create.created.replace("<name></name>", company));
       const ownerLink = await created.getByTestId("invite-link").getAttribute("href");
       expect(ownerLink).toMatch(new RegExp(`/${locale}/sign-in/confirm\\?token_hash=[0-9a-f]+&type=invite$`));
 
