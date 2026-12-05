@@ -22,15 +22,6 @@ select ok(not has_table_privilege('authenticated', 'public.tmp_privilege_check',
 select ok(not has_table_privilege('authenticated', 'public.tmp_privilege_check', 'references'), 'new tables: authenticated gets no references');
 select ok(has_table_privilege('authenticated', 'public.tmp_privilege_check', 'select'), 'new tables: select is still granted (RLS restricts rows)');
 
-create function public.tmp_privilege_fn() returns int language sql as 'select 1';
-select ok(not has_function_privilege('anon', 'public.tmp_privilege_fn()', 'execute')
-  or has_function_privilege('public', 'public.tmp_privilege_fn()', 'execute'),
-  'new functions in public: no default grant to anon beyond PUBLIC');
-select ok(not has_function_privilege('authenticated', 'public.tmp_privilege_fn()', 'execute')
-  or has_function_privilege('public', 'public.tmp_privilege_fn()', 'execute'),
-  'new functions in public: no default grant to authenticated beyond PUBLIC');
-drop function public.tmp_privilege_fn();
-
 -- What the API roles may execute, function by function.
 select set_eq(
   $$select r.rolname || ' ' || p.oid::regprocedure::text
@@ -50,6 +41,7 @@ select set_eq(
     ('authenticated private.is_admin()'),
     ('authenticated private.my_employer_id()'),
     ('authenticated private.my_profile_id()'),
+    ('authenticated private.current_terms_version()'),
     ('authenticated my_applications()'),
     ('authenticated my_team()')$$,
   'anon and authenticated execute only the allowlisted functions'

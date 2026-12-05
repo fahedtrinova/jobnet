@@ -5,9 +5,10 @@ Completed fully in M8 (BUILD_BRIEF section 9); items are added as milestones fin
 
 ## Supabase (production project)
 
-- [ ] **Leaked password protection.** Supabase advisor WARN on jobnet-dev (2026-12-04).
-  It needs the Pro plan, and jobnet signs in by phone code, not password, so it is
-  skipped in dev. On production: enable it if any password sign-in exists, otherwise
-  record that password sign-in is disabled.
+- [ ] **Password sign-in disabled (trigger).** Migration `20261205100000_no_passwords`
+  makes `auth.users` refuse any non-empty password, so the advisor's "Leaked password
+  protection" WARN (Pro plan only) does not apply. On production: confirm the trigger
+  `refuse_password` exists on `auth.users`, email and SMS `enable_confirmations` are on,
+  and note the advisor WARN as accepted for this reason.
 - [ ] Remove the synthetic seed: production gets migrations only, never `seed.sql`
   (it includes a seeded admin account).

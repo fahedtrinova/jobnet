@@ -17,6 +17,9 @@ select ok(exists (select 1 from public.employer_members where id = tests.id('mem
 select ok(exists (select 1 from public.applications where id = tests.id('app_b2')), 'admin: reads applications');
 select ok(exists (select 1 from public.alerts where id = tests.id('alert_b')), 'admin: reads alerts');
 select ok(exists (select 1 from public.consents where id = tests.id('consent_b')), 'admin: reads consents');
+select is(tests.affected($$update public.consents set withdrawn_at = now() where id = tests.id('consent_b')$$), 0::bigint, 'admin: cannot withdraw a consent for a user (S2)');
+select is(tests.affected($$delete from public.consents where id = tests.id('consent_b')$$), 0::bigint, 'admin: cannot delete a consent (S2)');
+select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_b'), 'terms_and_privacy', '2026-12-draft')$$, '42501', null, 'admin: cannot give consent for a user (S2)');
 select ok(exists (select 1 from public.group_tags where id = tests.id('tag_1')), 'admin: reads group tags');
 select ok(exists (select 1 from public.reports where id = tests.id('report_1')), 'admin: reads reports');
 select ok(exists (select 1 from public.data_requests where id = tests.id('dr_b')), 'admin: reads data requests');

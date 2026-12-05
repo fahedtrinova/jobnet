@@ -59,22 +59,44 @@ select is(tests.affected($$delete from public.applications$$), 0::bigint, 'delet
 -- Inserts for someone else are refused.
 select throws_ok($$insert into public.experiences (profile_id, title) values (tests.id('profile_b'), 'x')$$, '42501', null, 'insert experience on other profile refused');
 select throws_ok($$insert into public.profiles_users (user_id) values (tests.id('seeker_new'))$$, '42501', null, 'insert account row refused');
-select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_b'), 'p', 'v')$$, '42501', null, 'insert consent for other user refused');
+select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_b'), 'terms_and_privacy', '2026-12-draft')$$, '42501', null, 'insert consent for other user refused');
 select throws_ok($$insert into public.applications (job_id, profile_id) values (tests.id('job_2_live'), tests.id('profile_a'))$$, '42501', null, 'direct insert application refused (server action in M4)');
 
 -- Consents: given and withdrawn by the owner; a withdrawal is final.
 select is(tests.affected($$update public.consents set withdrawn_at = now() where id = tests.id('consent_a')$$), 1::bigint, 'withdraw own consent');
 select is(tests.affected($$update public.consents set withdrawn_at = null where id = tests.id('consent_a')$$), 0::bigint, 'withdrawn consent cannot be undone: 0 rows');
-select throws_ok($$insert into public.consents (user_id, purpose, terms_version, withdrawn_at) values (tests.id('seeker_a'), 'p', 'v', now())$$, '42501', null, 'cannot insert an already-withdrawn consent');
+select throws_ok($$insert into public.consents (user_id, purpose, terms_version, withdrawn_at) values (tests.id('seeker_a'), 'terms_and_privacy', '2026-12-draft', now())$$, '42501', null, 'cannot insert an already-withdrawn consent');
+
+-- A consent is evidence (review S2): the database sets its dates, and only
+-- the current terms can be agreed to.
+select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_a'), 'anything', '2026-12-draft')$$, '23514', null, 'consent purpose must be terms_and_privacy');
+select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_a'), 'terms_and_privacy', '2001-01')$$, '23514', null, 'consent must be for the current terms version');
+insert into public.consents (id, user_id, purpose, terms_version, granted_at, created_at)
+  values (tests.id('consent_a2'), tests.id('seeker_a'), 'terms_and_privacy', '2026-12-draft', '2001-01-01', '2001-01-01');
+select is((select granted_at from public.consents where id = tests.id('consent_a2')), now(), 'backdated granted_at is replaced by now()');
+select is((select created_at from public.consents where id = tests.id('consent_a2')), now(), 'backdated created_at is replaced by now()');
+update public.consents set withdrawn_at = '2099-01-01' where id = tests.id('consent_a2');
+select is((select withdrawn_at from public.consents where id = tests.id('consent_a2')), now(), 'withdrawn_at is stamped with now(), not the given time');
 
 -- Consent before profile data (S1) -------------------------------------------
+-- A consent to older terms does not unlock a profile.
+select tests.logout();
+insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_new'), 'terms_and_privacy', '2025-old');
 select tests.login('seeker_new');
-select throws_ok($$insert into public.candidate_profiles (user_id) values (tests.id('seeker_new'))$$, '42501', null, 'no profile before consent');
+select throws_ok($$insert into public.candidate_profiles (user_id) values (tests.id('seeker_new'))$$, '42501', null, 'no profile before consent (an old-terms consent does not count)');
 select is(tests.affected($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_new'), 'terms_and_privacy', '2026-12-draft')$$), 1::bigint, 'give consent');
 select throws_ok($$insert into public.candidate_profiles (user_id) values (tests.id('seeker_b'))$$, '42501', null, 'no profile for another user');
 select throws_ok($$insert into public.candidate_profiles (user_id, embedding) values (tests.id('seeker_new'), array_fill(0.1, array[1024])::extensions.vector)$$, '42501', null, 'no client-written embedding');
 select is(tests.affected($$insert into public.candidate_profiles (user_id) values (tests.id('seeker_new'))$$), 1::bigint, 'profile after consent');
 select throws_ok($$insert into public.candidate_profiles (user_id) values (tests.id('seeker_new'))$$, '23505', null, 'one profile per user');
+
+-- Staff give no consent and create no candidate profile (review N5) -------
+select tests.login('member_1');
+select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('member_1'), 'terms_and_privacy', '2026-12-draft')$$, '42501', null, 'employer member: consent refused');
+select tests.logout();
+insert into public.consents (user_id, purpose, terms_version) values (tests.id('member_1'), 'terms_and_privacy', '2026-12-draft');
+select tests.login('member_1');
+select throws_ok($$insert into public.candidate_profiles (user_id) values (tests.id('member_1'))$$, '42501', null, 'employer member: no candidate profile, even with a consent');
 
 -- A fresh account sees its own row and live jobs, nothing else ---------------
 select tests.logout();
@@ -123,7 +145,7 @@ select is_empty('select 1 from public.data_requests', 'anon: no data requests');
 select is(tests.affected($$update public.jobs set title = 'x'$$), 0::bigint, 'anon: update jobs 0 rows');
 select is(tests.affected($$delete from public.jobs$$), 0::bigint, 'anon: delete jobs 0 rows');
 select is(tests.affected($$update public.profiles_users set full_name = 'x'$$), 0::bigint, 'anon: update accounts 0 rows');
-select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_a'), 'p', 'v')$$, '42501', null, 'anon: insert consent refused');
+select throws_ok($$insert into public.consents (user_id, purpose, terms_version) values (tests.id('seeker_a'), 'terms_and_privacy', '2026-12-draft')$$, '42501', null, 'anon: insert consent refused');
 select throws_ok('select * from public.my_applications()', '42501', null, 'anon: cannot call my_applications');
 select throws_ok('select * from public.my_team()', '42501', null, 'anon: cannot call my_team');
 

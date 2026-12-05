@@ -325,7 +325,7 @@ where sk.ord <= 3 + (s.i % 6)
 on conflict (profile_id, skill) do nothing;
 
 insert into public.consents (user_id, purpose, terms_version, granted_at)
-select user_id, 'terms', '2026-12-v1', now() - make_interval(days => i % 150)
+select user_id, 'terms_and_privacy', '2026-12-draft', now() - make_interval(days => i % 150)
 from seed_seekers;
 
 -- Applications: ~25,000 to live jobs, each seeker at most once per job.
