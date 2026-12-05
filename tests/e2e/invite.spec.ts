@@ -46,6 +46,9 @@ async function accept(browser: Browser, link: string) {
 
 test.describe("employer invites (E1)", () => {
   test.skip(!process.env.E2E_AUTH, "needs a Supabase stack (E2E_AUTH=1)");
+  // Both locales sign in as the same ADMIN; a newer magic link replaces the
+  // older one, so run them one after the other.
+  test.describe.configure({ mode: "serial" });
 
   for (const { locale, messages } of cases) {
     test(`/${locale}: admin invites owner, owner sets name and invites teammate`, async ({
