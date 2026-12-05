@@ -1,10 +1,12 @@
 "use server";
 
+import { headers } from "next/headers";
 import { hasLocale } from "next-intl";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { landingPath } from "@/lib/auth/landing";
 import { phoneSignInStep, type PhoneSignInState } from "@/lib/auth/phone-sign-in";
+import { clientIp } from "@/lib/auth/client-ip";
 import { hitRateLimit } from "@/lib/auth/rate-limit";
 import { createClient } from "@/lib/db/server";
 
@@ -17,6 +19,7 @@ export async function phoneSignIn(_prev: PhoneSignInState, form: FormData): Prom
 
   const result = await phoneSignInStep(form, {
     hitRateLimit,
+    ip: clientIp(await headers()),
     sendOtp: async (phone) => {
       const { error } = await supabase.auth.signInWithOtp({ phone, options: { channel: "sms" } });
       return { ok: !error };

@@ -129,3 +129,11 @@ Template:
 - **Alternatives considered:** The `before_user_created` auth hook plus the password-verification hook (two hooks to keep in sync, and the update-user path stays open); turning confirmations on only.
 - **How to reverse:** Drop the trigger in a new migration if a password sign-in is ever wanted (existing accounts then have no password and must set one); then enable leaked password protection (launch checklist).
 - **Milestone:** M1
+
+## 2026-12-05 — Per-IP sign-in limits, generous for shared mobile IPs (review S1)
+- **Decision:** Besides the per-number and per-address limits, the sign-in server actions count attempts per client IP first: 30 code sends, 60 code checks and 20 email-link requests per IP per hour (`OTP_LIMITS` in `lib/auth/rate-limit.ts`, kinds `otp_send_ip`, `otp_verify_ip`, `email_link_ip`). The IP comes from `x-real-ip`, else the first `x-forwarded-for` entry (`lib/auth/client-ip.ts`); IPv6 is counted per /64, IPv4-mapped IPv6 as IPv4, and requests without a usable header share one `unknown` bucket. Keys are the same HMAC as for numbers, so no IP is stored.
+- **Why:** Per-number limits alone let one machine cycle through many numbers (SMS cost, code guessing across accounts). Jordanian mobile networks put many people behind one address (CGNAT), so the per-IP numbers are several times one person's need rather than tight.
+- **Trust:** On Vercel the platform sets both headers. Behind any other proxy, that proxy must overwrite them, or a client can choose its own bucket. Supabase's own per-IP Auth limits (raised on hosted in M1 task 12 so they don't trip first under CGNAT) still apply to direct Auth API calls.
+- **Alternatives considered:** Per-IP only (one CGNAT address would lock out a town); a CAPTCHA (deferred until abuse is seen).
+- **How to reverse:** Remove the `*_ip` checks from `phoneSignInStep` and `emailSignInStep`, or change the numbers in `OTP_LIMITS`.
+- **Milestone:** M1

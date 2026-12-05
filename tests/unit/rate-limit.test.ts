@@ -33,6 +33,18 @@ describe("rateLimitKey", () => {
     expect(rateLimitKey("other@example.com", secret)).not.toBe(k);
   });
 
+  it("accepts a client IP as clientIp gives it, and the unknown bucket", () => {
+    for (const ip of ["203.0.113.7", "2001:db8:0:1::/64", "unknown"])
+      expect(rateLimitKey(ip, secret)).toMatch(/^[0-9a-f]{64}$/);
+    expect(rateLimitKey("203.0.113.7", secret)).not.toBe(rateLimitKey("203.0.113.8", secret));
+  });
+
+  it("refuses raw or unnormalised IPs", () => {
+    expect(() => rateLimitKey("2001:db8:0:1::5", secret)).toThrow();
+    expect(() => rateLimitKey("2001:0db8:0:1::/64", secret)).toThrow();
+    expect(() => rateLimitKey("::ffff:192.0.2.1", secret)).toThrow();
+  });
+
   it("refuses numbers that are not E.164, unnormalised emails and an empty secret", () => {
     expect(() => rateLimitKey("Owner@Example.com", secret)).toThrow();
     expect(() => rateLimitKey(" owner@example.com", secret)).toThrow();

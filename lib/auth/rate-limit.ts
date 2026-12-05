@@ -1,14 +1,19 @@
 import "server-only";
 import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/db/admin";
 import type { Database } from "@/lib/db/database.types";
 import { requireSecretKey } from "@/lib/env/server";
+import { normaliseIp, UNKNOWN_IP } from "./client-ip";
 
 /**
- * Per-number limits on phone OTP (S1): at most 5 code sends and 5 code
- * checks per number per hour. Counted in the database by
- * public.auth_rate_limit_hit (service_role only).
+ * Limits on sign-in (review S1), counted in the database by
+ * public.auth_rate_limit_hit (service_role only):
+ * - per number or address: 5 code sends, 5 code checks, 5 email links an hour;
+ * - per IP (`*_ip`, see client-ip.ts), checked first: generous, because
+ *   Jordanian mobile networks put many people behind one address (CGNAT).
+ *   They stop one machine from cycling through numbers (DECISIONS 2026-12-05).
  *
  * Gap (DECISIONS): these limits sit in our server actions, so a caller that
  * talks to the Supabase Auth API directly is not counted here. Until G4 the
@@ -19,6 +24,9 @@ export const OTP_LIMITS = {
   otp_verify: { max: 5, window: "1 hour" },
   /** Email sign-in link requests, per address (same Auth API gap as above). */
   email_link: { max: 5, window: "1 hour" },
+  otp_send_ip: { max: 30, window: "1 hour" },
+  otp_verify_ip: { max: 60, window: "1 hour" },
+  email_link_ip: { max: 20, window: "1 hour" },
 } as const;
 
 export type RateLimitKind = keyof typeof OTP_LIMITS;
@@ -30,12 +38,12 @@ const EMAIL = /^[^\s@A-Z]+@[^\s@A-Z]+$/;
 /**
  * The database never sees the phone number: only an HMAC-SHA256 of it, keyed
  * with a server secret, so the stored keys cannot be reversed by hashing
- * every possible number. The subject is an E.164 number or a normalised
- * email address.
+ * every possible number. The subject is an E.164 number, a normalised email
+ * address, or a client IP as normaliseIp returns it (or UNKNOWN_IP).
  */
 export function rateLimitKey(subject: string, secret: string): string {
-  if (!E164.test(subject) && !EMAIL.test(subject))
-    throw new Error("rate limit key needs an E.164 number or a normalised email");
+  if (!E164.test(subject) && !EMAIL.test(subject) && !isClientIp(subject))
+    throw new Error("rate limit key needs an E.164 number, a normalised email or a client IP");
   if (!secret) throw new Error("rate limit key needs a secret");
   return createHmac("sha256", secret).update(subject).digest("hex");
 }
@@ -69,4 +77,10 @@ export async function hitRateLimit(
   if (error || typeof data !== "boolean")
     throw new Error("rate limit check failed");
   return data;
+}
+
+function isClientIp(subject: string): boolean {
+  if (subject === UNKNOWN_IP) return true;
+  if (isIP(subject) === 4) return normaliseIp(subject) === subject;
+  return subject.endsWith("::/64") && normaliseIp(subject.slice(0, -3)) === subject;
 }

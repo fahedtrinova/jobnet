@@ -10,6 +10,7 @@ function form(fields: Record<string, string>): FormData {
 function deps(over: Partial<PhoneSignInDeps> = {}): PhoneSignInDeps {
   return {
     hitRateLimit: vi.fn(async () => true),
+    ip: "203.0.113.7",
     sendOtp: vi.fn(async () => ({ ok: true })),
     verifyOtp: vi.fn(async () => ({ ok: true })),
     ...over,
@@ -23,7 +24,8 @@ describe("phoneSignInStep: send", () => {
     const d = deps();
     const r = await phoneSignInStep(form({ intent: "send", country: "JO", phone: "079 000 0001" }), d);
     expect(r).toEqual({ signedIn: false, state: { step: "code", country: "JO", phone: JO, sent: true } });
-    expect(d.hitRateLimit).toHaveBeenCalledWith("otp_send", JO);
+    expect(d.hitRateLimit).toHaveBeenNthCalledWith(1, "otp_send_ip", "203.0.113.7");
+    expect(d.hitRateLimit).toHaveBeenNthCalledWith(2, "otp_send", JO);
     expect(d.sendOtp).toHaveBeenCalledWith(JO);
   });
 
@@ -40,6 +42,14 @@ describe("phoneSignInStep: send", () => {
     const r = await phoneSignInStep(form({ intent: "send", country: "JO", phone: "0790000001" }), d);
     expect(r.signedIn).toBe(false);
     if (!r.signedIn) expect(r.state).toMatchObject({ step: "phone", error: "too_many" });
+    expect(d.sendOtp).not.toHaveBeenCalled();
+  });
+
+  it("stops at the per-IP limit before counting the number", async () => {
+    const d = deps({ hitRateLimit: vi.fn(async (kind: string) => kind !== "otp_send_ip") });
+    const r = await phoneSignInStep(form({ intent: "send", country: "JO", phone: "0790000001" }), d);
+    if (!r.signedIn) expect(r.state).toMatchObject({ step: "phone", error: "too_many" });
+    expect(d.hitRateLimit).toHaveBeenCalledTimes(1);
     expect(d.sendOtp).not.toHaveBeenCalled();
   });
 
@@ -64,7 +74,8 @@ describe("phoneSignInStep: verify", () => {
     const d = deps();
     const r = await phoneSignInStep(form({ intent: "verify", country: "JO", e164: JO, code: "١٢٣ ٤٥٦" }), d);
     expect(r).toEqual({ signedIn: true });
-    expect(d.hitRateLimit).toHaveBeenCalledWith("otp_verify", JO);
+    expect(d.hitRateLimit).toHaveBeenNthCalledWith(1, "otp_verify_ip", "203.0.113.7");
+    expect(d.hitRateLimit).toHaveBeenNthCalledWith(2, "otp_verify", JO);
     expect(d.verifyOtp).toHaveBeenCalledWith(JO, "123456");
   });
 

@@ -8,6 +8,7 @@ const HASH = "a".repeat(56);
 function deps(user: StaffLookup, over: Partial<EmailSignInDeps> = {}): EmailSignInDeps {
   return {
     hitRateLimit: vi.fn(async () => true),
+    ip: "203.0.113.7",
     findUser: vi.fn(async () => user),
     generateLink: vi.fn(async () => HASH),
     sendEmail: vi.fn(async () => ({ status: "disabled" })),
@@ -52,7 +53,8 @@ describe("emailSignInStep", () => {
     const d = deps(admin);
     const r = await emailSignInStep(" Admin@Jobnet.dev ", "en", d);
     expect(r).toEqual({ sent: true });
-    expect(d.hitRateLimit).toHaveBeenCalledWith("email_link", "admin@jobnet.dev");
+    expect(d.hitRateLimit).toHaveBeenNthCalledWith(1, "email_link_ip", "203.0.113.7");
+    expect(d.hitRateLimit).toHaveBeenNthCalledWith(2, "email_link", "admin@jobnet.dev");
     expect(d.generateLink).toHaveBeenCalledWith("admin@jobnet.dev");
     expect(d.sendEmail).toHaveBeenCalledWith({
       to: "admin@jobnet.dev",

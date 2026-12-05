@@ -18,7 +18,10 @@ export type EmailSignInState = { typed?: string; error?: EmailSignInError; sent?
 export type StaffLookup = { role: "seeker" | "employer_member" | "admin" | null; status: string | null } | null;
 
 export type EmailSignInDeps = {
-  hitRateLimit: (kind: RateLimitKind, email: string) => Promise<boolean>;
+  /** Subject: the address, or the client IP for the `*_ip` kind. */
+  hitRateLimit: (kind: RateLimitKind, subject: string) => Promise<boolean>;
+  /** The visitor's IP (clientIp), checked before the address. */
+  ip: string;
   findUser: (email: string) => Promise<StaffLookup>;
   /** Auth admin generateLink (magiclink): the hashed token, or null on failure. */
   generateLink: (email: string) => Promise<string | null>;
@@ -39,7 +42,8 @@ export async function emailSignInStep(
   if (!email) return { typed: rawEmail, error: "invalid_email" };
 
   try {
-    if (!(await deps.hitRateLimit("email_link", email))) return { typed: rawEmail, error: "too_many" };
+    if (!(await deps.hitRateLimit("email_link_ip", deps.ip)) || !(await deps.hitRateLimit("email_link", email)))
+      return { typed: rawEmail, error: "too_many" };
 
     const user = await deps.findUser(email);
     const isStaff = user?.status === "active" && (user.role === "admin" || user.role === "employer_member");

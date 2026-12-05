@@ -1,9 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { emailSignInStep, type EmailSignInState } from "@/lib/auth/email-sign-in";
+import { clientIp } from "@/lib/auth/client-ip";
 import { hitRateLimit } from "@/lib/auth/rate-limit";
 import { createAdminClient } from "@/lib/db/admin";
 import { publicEnv } from "@/lib/env/public";
@@ -18,6 +20,7 @@ export async function emailSignIn(_prev: EmailSignInState, form: FormData): Prom
 
   return emailSignInStep(typeof email === "string" ? email : "", locale, {
     hitRateLimit,
+    ip: clientIp(await headers()),
     findUser: async (address) => {
       const { data, error } = await createAdminClient().rpc("auth_user_by_email", { p_email: address });
       if (error) throw new Error("user lookup failed");

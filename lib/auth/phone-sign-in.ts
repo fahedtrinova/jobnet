@@ -23,7 +23,10 @@ export type PhoneSignInState = {
 };
 
 export type PhoneSignInDeps = {
-  hitRateLimit: (kind: RateLimitKind, phoneE164: string) => Promise<boolean>;
+  /** Subject: the E.164 number, or the client IP for the `*_ip` kinds. */
+  hitRateLimit: (kind: RateLimitKind, subject: string) => Promise<boolean>;
+  /** The visitor's IP (clientIp), checked before the number. */
+  ip: string;
   sendOtp: (phoneE164: string) => Promise<{ ok: boolean }>;
   verifyOtp: (phoneE164: string, code: string) => Promise<{ ok: boolean }>;
 };
@@ -65,7 +68,8 @@ export async function phoneSignInStep(form: FormData, deps: PhoneSignInDeps): Pr
 
   try {
     if (intent === "send" || intent === "resend") {
-      if (!(await deps.hitRateLimit("otp_send", phone))) return stay({ ...sendStep, error: "too_many" });
+      if (!(await deps.hitRateLimit("otp_send_ip", deps.ip)) || !(await deps.hitRateLimit("otp_send", phone)))
+        return stay({ ...sendStep, error: "too_many" });
       const { ok } = await deps.sendOtp(phone);
       return stay(ok ? { ...codeStep, sent: true } : { ...sendStep, error: "unavailable" });
     }
@@ -73,7 +77,8 @@ export async function phoneSignInStep(form: FormData, deps: PhoneSignInDeps): Pr
     if (intent === "verify") {
       const code = toAsciiDigits(field(form, "code")).replace(/\s/g, "");
       if (!/^\d{6}$/.test(code)) return stay({ ...codeStep, error: "invalid_code" });
-      if (!(await deps.hitRateLimit("otp_verify", phone))) return stay({ ...codeStep, error: "too_many" });
+      if (!(await deps.hitRateLimit("otp_verify_ip", deps.ip)) || !(await deps.hitRateLimit("otp_verify", phone)))
+        return stay({ ...codeStep, error: "too_many" });
       const { ok } = await deps.verifyOtp(phone, code);
       return ok ? { signedIn: true } : stay({ ...codeStep, error: "invalid_code" });
     }
