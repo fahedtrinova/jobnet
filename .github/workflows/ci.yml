@@ -94,6 +94,16 @@ jobs:
             echo "E2E_AUTH=1"
             echo "DEV_SHOW_INVITE_LINKS=true"
           } >> "$GITHUB_ENV"
+      - name: Admin bootstrap and sign-in link scripts
+        run: |
+          pnpm -s admin:bootstrap ci-admin@example.test "CI Admin" en | tee out.txt
+          grep -q "Created admin ci-admin@example.test" out.txt
+          pnpm -s admin:bootstrap ci-admin@example.test "CI Admin" en | grep -q "already an active admin"
+          if pnpm -s admin:bootstrap seeker-00001@example.test "Not Admin"; then
+            echo "::error::bootstrap promoted an existing account"; exit 1
+          fi
+          pnpm -s auth:link ci-admin@example.test ar | grep -Eq "/ar/sign-in/confirm\?token_hash=[0-9a-f]+&type=magiclink$"
+          rm out.txt
       - run: pnpm test:e2e
       - if: failure()
         uses: actions/upload-artifact@v4

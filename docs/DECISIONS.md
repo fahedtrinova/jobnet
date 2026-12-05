@@ -115,3 +115,10 @@ Template:
 - **Alternatives considered:** The basejump test-helpers extension (an extra dependency for little gain).
 - **How to reverse:** Inline the helpers into each test file.
 - **Milestone:** M1
+
+## 2026-12-05 — Admins on hosted projects come only from the bootstrap script (review N3)
+- **Decision:** `pnpm admin:bootstrap <email> "<name>"` (secret key, `lib/admin/bootstrap.ts`) is the only way an admin is created outside the app; it creates a new confirmed, passwordless email account and refuses any address that already has an account. Staging and production never get `seed.sql` (launch checklist). On hosted **dev**, the seeded `admin-01@example.test` is kept as a known dev account (it is `verified_by` on 40 seed employers and lets E2E and demos use the seed as-is).
+- **Why:** Signing in to `admin-01` needs an email link: `.test` mail can't be delivered and the account has no password, so only someone holding `SUPABASE_SECRET_KEY` (`pnpm auth:link`) can get one, and that person already has full access. The takeover risk N3 describes only exists where the seed is loaded on a reachable project with a weaker sign-in, which the rules above exclude.
+- **Alternatives considered:** Deleting `admin-01` from hosted dev (breaks `verified_by` history and every seed-based demo); demoting it and bootstrapping a dev admin (same effect, one more account to track).
+- **How to reverse:** On hosted dev, `update public.profiles_users set status = 'suspended' where email = 'admin-01@example.test'`.
+- **Milestone:** M1

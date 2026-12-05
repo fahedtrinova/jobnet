@@ -13,7 +13,8 @@
     "test:db": "supabase test db",
     "test:db:local": "scripts/db/test-local.sh",
     "test:e2e": "playwright test",
-    "auth:link": "tsx --env-file-if-exists=.env.local scripts/auth/link.ts"
+    "auth:link": "tsx --env-file-if-exists=.env.local scripts/auth/link.ts",
+    "admin:bootstrap": "tsx --env-file-if-exists=.env.local scripts/auth/bootstrap-admin.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
