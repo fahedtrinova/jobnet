@@ -65,6 +65,7 @@ Date: 2026-12-05
 - File: `lib/auth/landing.ts:17-39`; rule 1 policies in `policies.sql:35-94` do not check `status`.
 - Problem: a suspended admin lands on `/admin` and a suspended member on `/employer` (both see empty pages: helpers and actions do check `status = 'active'`, so no data or actions leak). A suspended seeker goes through consent and onboarding and can still update their own rows and give consent via the API. A suspended account keeps its Auth session.
 - Fix: return a `/suspended` page (or sign out) when `status <> 'active'` and add a unit test; when A1 adds suspension (M6), also ban the user in Auth (`ban_duration`) so sessions end, and decide whether rule 1 writes should require `active`.
+- **Fixed (builder, M1):** `landingPath` reads `status` and returns `/suspended` for any non-active account; every page behind `requireLanding`, the sign-in pages and the header follow it. New `/suspended` page explains and offers sign out. Unit test `tests/unit/landing.test.ts`; browser-checked (mock, `/ar` + `/en`, desktop + phone). Still open for M6: Auth ban on suspension, and whether rule 1 writes require `active`.
 
 ### N3. Staff email sign-in: timing side channel and lockout
 - File: `lib/auth/email-sign-in.ts:42-51`.

@@ -197,5 +197,10 @@
         "noOwner": "No owner yet"
       }
     }
+  },
+  "Suspended": {
+    "title": "Your account is not active",
+    "body": "This account has been suspended or closed, so you can't use jobnet with it for now. If you think this is a mistake, contact the jobnet team.",
+    "signOut": "Sign out"
   }
 }

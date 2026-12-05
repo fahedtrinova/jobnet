@@ -5,7 +5,7 @@ import { TERMS_PURPOSE, TERMS_VERSION } from "./terms";
 
 /**
  * Where a signed-in user lands, by role (locale-free path):
- * seeker without the current consent -> /onboarding/consent, seeker -> /onboarding,
+ * account not active (suspended or deleted) -> /suspended, seeker without the current consent -> /onboarding/consent, seeker -> /onboarding,
  * employer member without a name yet -> /employer/welcome, employer member ->
  * /employer, admin -> /admin. No session -> /sign-in.
  * Reads through RLS as the user.
@@ -16,9 +16,11 @@ export async function landingPath(supabase: SupabaseClient<Database>): Promise<s
 
   const { data: profile } = await supabase
     .from("profiles_users")
-    .select("role, full_name")
+    .select("role, full_name, status")
     .eq("user_id", user.id)
     .maybeSingle();
+
+  if (profile && profile.status !== "active") return "/suspended";
 
   switch (profile?.role) {
     case "admin":
